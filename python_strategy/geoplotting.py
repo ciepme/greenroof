@@ -52,7 +52,7 @@ def plot_cool_roof_regime(all_data, parent_path):
         print("Warning: all_data is empty. Skipping plot.")
         return
     # discrete mapping
-    label_map = {0: "Not Advisable", 1: "Advisable"}
+    label_map = {0: "Not Advisable", 1: "Advisable", 2: "Highly Advisable"}
     all_data = all_data.copy()
     all_data['COOL ROOF'] = all_data['COOL ROOF'].astype(int)
     all_data['COOL ROOF'] = all_data['COOL ROOF'].map(label_map)
@@ -63,7 +63,7 @@ def plot_cool_roof_regime(all_data, parent_path):
         return
     
     # distinct colors
-    colors_list = ['#2ecc71',"#cfcfcf"]
+    colors_list = ["#8dc1a3",'#2ecc71',"#cfcfcf"]
     cmap = colors.ListedColormap(colors_list)
 
     fig, ax = plt.subplots(figsize=(20, 12))

@@ -50,61 +50,9 @@ def reformat_geodata(og_data, val_name):
 def generate_map():
     os.chdir('C:/Users/ciepm/OneDrive/Documents/Github/greenroof/python_strategy')
     pwd = os.getcwd()
-    print("PWD is " + pwd)
-
-    # Get NOAA Data
     parent_path = Path(pwd).parent
-    print("Parent path is " + str(parent_path))
 
-    hdd_path = parent_path / 'data/hdd_with_meta.csv'
-    hdd_data = pd.read_csv(hdd_path, skiprows=3)
-    cdd_path = parent_path / 'data/cdd_with_meta.csv'
-    cdd_data = pd.read_csv(cdd_path, skiprows=3)
-    drought_path = parent_path / 'data/palmer_mod_drought_index_august.csv'
-    drought_data = pd.read_csv(drought_path, skiprows=2)
-    max_temp_june_path = parent_path / 'data/max_temp_june.csv'
-    max_temp_june_data = pd.read_csv(max_temp_june_path, skiprows=3)
-    max_temp_july_path = parent_path / 'data/max_temp_july.csv'
-    max_temp_july_data = pd.read_csv(max_temp_july_path, skiprows=3)
-    max_temp_august_path = parent_path / 'data/max_temp_august.csv'
-    max_temp_august_data = pd.read_csv(max_temp_august_path, skiprows=3)
-    min_temp_january_path = parent_path / 'data/min_temp_january.csv'
-    min_temp_january_data = pd.read_csv(min_temp_january_path, skiprows=3)
-    min_temp_february_path = parent_path / 'data/min_temp_february.csv'
-    min_temp_february_data = pd.read_csv(min_temp_february_path, skiprows=3)
-    min_temp_december_path = parent_path / 'data/min_temp_december.csv'
-    min_temp_december_data = pd.read_csv(min_temp_december_path, skiprows=3)
-
-    continental_path = parent_path / 'data/continental.csv'
-    continental = pd.read_csv(continental_path)
-
-    # Reformat data
-    hdd_data = reformat_geodata(hdd_data, "HDD")
-    cdd_data = reformat_geodata(cdd_data, "CDD")
-    drought_data = reformat_geodata(drought_data, "PALMER MOD INDEX")
-    max_temp_june_data = reformat_geodata(max_temp_june_data, "MAX TEMP JUN")
-    max_temp_july_data = reformat_geodata(max_temp_july_data, "MAX TEMP JUL")
-    max_temp_august_data = reformat_geodata(max_temp_august_data, "MAX TEMP AUG")
-    min_temp_january_data = reformat_geodata(min_temp_january_data, "MIN TEMP JAN")
-    min_temp_february_data = reformat_geodata(min_temp_february_data, "MIN TEMP FEB")
-    min_temp_december_data = reformat_geodata(min_temp_december_data, "MIN TEMP DEC")
-
-    # Merge similar datasets
-
-    # Check head
-    print("Printing Head of Continental")
-    print(continental.head())
-
-    # Merge with other datasets
-    dd_data = hdd_data.merge(cdd_data, on='GEOID')
-    dd_data = dd_data.merge(drought_data, on='GEOID')
-    dd_data = dd_data.merge(max_temp_june_data, on='GEOID')
-    dd_data = dd_data.merge(max_temp_july_data, on='GEOID')
-    dd_data = dd_data.merge(max_temp_august_data, on='GEOID')
-    dd_data = dd_data.merge(min_temp_january_data, on='GEOID')
-    dd_data = dd_data.merge(min_temp_february_data, on='GEOID')
-    dd_data = dd_data.merge(min_temp_december_data, on='GEOID')
-    all_data = continental.merge(dd_data, on='GEOID')
+    all_data = pd.read_csv(parent_path / 'data/all_data.csv')
 
     # 1. Convert the 'geometry' string column back into actual geometric objects
     all_data['geometry'] = all_data['geometry'].apply(wkt.loads)
@@ -135,7 +83,11 @@ def generate_map():
     all_data.loc[all_data['PALMER MOD INDEX'] < 0, 'GREEN ROOF'] = 0
 
     #cool roof
-    all_data['COOL ROOF'] = all_data['HDD'] < 9000 # based on >4 data
+    #all_data['COOL ROOF'] = all_data['HDD'] < 9000 # based on >4 data
+    all_data['COOL ROOF'] = 0
+    all_data.loc[all_data['IECC Climate Zone'] < 7, 'COOL ROOF'] = 1
+    all_data.loc[(all_data['IECC Climate Zone'] == 4) & (all_data['IECC Moisture Regime'] == "C"), 'COOL ROOF'] = 0
+    all_data.loc[all_data['IECC Climate Zone'] < 4, 'COOL ROOF'] = 2
 
     #pcm roof
     all_data['PCM ROOF'] = 0 # default value
@@ -162,7 +114,7 @@ def generate_map():
     print("Plot Regimes")
     #gplot.plot_green_roof_regime(all_data, parent_path)
     gplot.plot_cool_roof_regime(all_data, parent_path)
-    gplot.plot_pcm_roof_regime(all_data, parent_path)
+    #gplot.plot_pcm_roof_regime(all_data, parent_path)
 
     # plot min temperatures
     print('Plot MIN TEMP')
