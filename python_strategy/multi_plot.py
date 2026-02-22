@@ -132,9 +132,14 @@ def generate_map():
     all_data['GREEN ROOF'] = 0 # default value
     all_data.loc[all_data['MIN TEMP'] > 20, 'GREEN ROOF'] = 1
     all_data.loc[all_data['MIN TEMP'] > 31.3, 'GREEN ROOF'] = 2
+    all_data.loc[all_data['PALMER MOD INDEX'] < 0, 'GREEN ROOF'] = 0
 
     #cool roof
-    all_data['COOL ROOF'] = (all_data['CDD'] > 2700) & (all_data['HDD'] < 3600) # based on >4 data
+    all_data['COOL ROOF'] = all_data['HDD'] < 9000 # based on >4 data
+
+    #pcm roof
+    all_data['PCM ROOF'] = 0 # default value
+    all_data.loc[(all_data['MAX TEMP'] > 78.8) & (all_data['CDD'] > 2700), 'PCM ROOF'] = 1 # temperature equals 26C
 
     # save data
     all_data.to_csv(parent_path / 'data/all_data.csv', index=False)
@@ -155,8 +160,9 @@ def generate_map():
 
     # plot thresholds
     print("Plot Regimes")
-    gplot.plot_green_roof_regime(all_data, parent_path)
+    #gplot.plot_green_roof_regime(all_data, parent_path)
     gplot.plot_cool_roof_regime(all_data, parent_path)
+    gplot.plot_pcm_roof_regime(all_data, parent_path)
 
     # plot min temperatures
     print('Plot MIN TEMP')
@@ -165,6 +171,10 @@ def generate_map():
     # plot max temperatures
     print('Plot MAX TEMP')
     #gplot.plot_max_temp(all_data, parent_path)
+
+    # plot drought
+    print('Plot Drought')
+    #gplot.plot_drought(all_data, parent_path)
 
 if __name__ == "__main__":
     generate_map()

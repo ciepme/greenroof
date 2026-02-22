@@ -8,6 +8,45 @@ import os
 import numpy as np
 from shapely import wkt
 
+def plot_pcm_roof_regime(all_data, parent_path):
+    if all_data.empty:
+        print("Warning: all_data is empty. Skipping plot.")
+        return
+    # discrete mapping
+    label_map = {0: "Not Advisable", 1: "Advisable"}
+    all_data = all_data.copy()
+    all_data['PCM ROOF'] = all_data['PCM ROOF'].astype(int)
+    all_data['PCM ROOF'] = all_data['PCM ROOF'].map(label_map)
+    
+    if all_data['PCM ROOF'].isna().all():
+        print("Error: Mapping failed! Check if your data contains values other than 0 and 1.")
+        print("Unique values found:", all_data['PCM ROOF'].unique())
+        return
+    
+    # distinct colors
+    colors_list = ['#2ecc71',"#cfcfcf"]
+    cmap = colors.ListedColormap(colors_list)
+
+    fig, ax = plt.subplots(figsize=(20, 12))
+    all_data.plot(
+        column='PCM ROOF', 
+        ax=ax, 
+        cmap=cmap, 
+        categorical=True, # Tells GeoPandas to treat values as categories
+        legend=True,
+        # legend_kwds for categorical data handles the labels automatically
+        legend_kwds={'loc': 'lower right', 'title': "Advisability"},
+        edgecolor='black', 
+        linewidth=0.05
+    )
+
+    ax.set_axis_off()
+    plt.title("Areas Where PCM Roofs are Advisable", fontsize=20)
+    
+    # Save the map
+    plt.savefig(parent_path / 'image/pcm_roof.png', dpi=300, bbox_inches='tight')
+    plt.show()
+
 def plot_cool_roof_regime(all_data, parent_path):
     if all_data.empty:
         print("Warning: all_data is empty. Skipping plot.")
