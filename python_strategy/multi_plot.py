@@ -91,7 +91,7 @@ def generate_map():
 
     #pcm roof
     all_data['PCM ROOF'] = 0 # default value
-    all_data.loc[(all_data['MAX TEMP'] > 78.8) & (all_data['CDD'] > 2700), 'PCM ROOF'] = 1 # temperature equals 26C
+    all_data.loc[(all_data['MAX TEMP'] > 78.8), 'PCM ROOF'] = 1 # temperature equals 26C
 
     # save data
     all_data.to_csv(parent_path / 'data/all_data.csv', index=False)
@@ -113,8 +113,8 @@ def generate_map():
     # plot thresholds
     print("Plot Regimes")
     #gplot.plot_green_roof_regime(all_data, parent_path)
-    gplot.plot_cool_roof_regime(all_data, parent_path)
-    #gplot.plot_pcm_roof_regime(all_data, parent_path)
+    #gplot.plot_cool_roof_regime(all_data, parent_path)
+    gplot.plot_pcm_roof_regime(all_data, parent_path)
 
     # plot min temperatures
     print('Plot MIN TEMP')
